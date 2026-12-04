@@ -12,12 +12,13 @@ import (
 
 func Run() error {
 	cmd := cli.Command{
-		Name:  "seraphim",
-		Usage: "An easy-to-use, fast and full-featured CLI for managing logs",
+		Name:    "seraphim",
+		Usage:   "An easy-to-use, fast and full-featured CLI for managing logs",
+		Version: "0.1.0",
 	}
 
 	if err := cmd.Run(context.Background(), os.Args); err != nil {
-		return fmt.Errorf("fatal: cli failed to start\nThe error was: %v", err)
+		return fmt.Errorf("cli failed to start\nThe error was: %w", err)
 	}
 
 	return nil
