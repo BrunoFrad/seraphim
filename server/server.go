@@ -34,5 +34,5 @@ func Watch(port uint16) error {
 
 	http.HandleFunc("/", handleConnection)
 
-	return fmt.Errorf("server failed to start, the error was: %w", http.ListenAndServe(addr, nil))
+	return http.ListenAndServe(addr, nil)
 }
