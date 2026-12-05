@@ -2,16 +2,18 @@
 package server
 
 import (
-	"brunofrad/seraphim/logger"
 	"fmt"
 	"net/http"
+	"os"
 
+	"charm.land/lipgloss/v2"
+	"charm.land/log/v2"
 	"github.com/gorilla/websocket"
 )
 
 func handleConnection(w http.ResponseWriter, r *http.Request) {
 	upgrader := websocket.Upgrader{}
-	logger := logger.NewLogger()
+	logger := newLogger()
 
 	c, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -36,4 +38,17 @@ func Watch(port uint16) error {
 	http.HandleFunc("/", handleConnection)
 
 	return http.ListenAndServe(addr, nil)
+}
+
+func newLogger() *log.Logger {
+	logger := log.New(os.Stdout)
+
+	styles := log.DefaultStyles()
+
+	styles.Levels[log.InfoLevel] = lipgloss.NewStyle().SetString("INFO").Background(lipgloss.Color("#BD93F9")).Padding(0, 2).Margin(0, 2).Foreground(lipgloss.Color("#ffffff"))
+	styles.Levels[log.ErrorLevel] = lipgloss.NewStyle().SetString("ERROR").Background(lipgloss.Color("#FF5555")).Padding(0, 2).Margin(0, 2).Foreground(lipgloss.Color("#ffffff"))
+
+	logger.SetStyles(styles)
+
+	return logger
 }
