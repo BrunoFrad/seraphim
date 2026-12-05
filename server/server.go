@@ -20,7 +20,11 @@ func handleConnection(w http.ResponseWriter, r *http.Request) {
 		logger.Errorf(" failed to upgrade websocket connection: %v\n", err)
 		return
 	}
-	defer c.Close()
+	defer func() {
+		if err := c.Close(); err != nil {
+			logger.Errorf("%v", err.Error())
+		}
+	}()
 
 	for {
 		_, message, err := c.ReadMessage()
