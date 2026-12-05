@@ -29,9 +29,18 @@ func handleConnection(w http.ResponseWriter, r *http.Request) {
 	for {
 		_, message, err := c.ReadMessage()
 		if err != nil {
-			logger.Errorf("failed to read connection message: %v\n", err)
+			if websocket.IsCloseError(
+				err,
+				websocket.CloseNormalClosure,
+				websocket.CloseGoingAway,
+			) {
+				logger.Warn("connection was closed\n")
+			} else {
+				logger.Errorf("failed to read connection message: %v\n", err)
+			}
 			break
 		}
+
 		logger.Infof("received this message: %v\n", string(message))
 	}
 }
@@ -51,6 +60,7 @@ func newLogger() *log.Logger {
 
 	styles.Levels[log.InfoLevel] = lipgloss.NewStyle().SetString("INFO").Background(lipgloss.Color("#BD93F9")).Padding(0, 2).Margin(0, 2).Foreground(lipgloss.Color("#ffffff"))
 	styles.Levels[log.ErrorLevel] = lipgloss.NewStyle().SetString("ERROR").Background(lipgloss.Color("#FF5555")).Padding(0, 2).Margin(0, 2).Foreground(lipgloss.Color("#ffffff"))
+	styles.Levels[log.WarnLevel] = lipgloss.NewStyle().SetString("WARNING").Background(lipgloss.Color("#FFC107")).Padding(0, 2).Margin(0, 2).Foreground(lipgloss.Color("#ffffff"))
 
 	logger.SetStyles(styles)
 
