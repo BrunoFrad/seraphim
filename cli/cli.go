@@ -5,7 +5,6 @@ package cli
 import (
 	"context"
 	"fmt"
-	"image/color"
 	"os"
 
 	"brunofrad/seraphim/server"
@@ -49,21 +48,10 @@ func Run() error {
 }
 
 func renderServerWatchBanner(port uint16) {
-	serverAddr := lipgloss.NewStyle().Underline(true).Render(fmt.Sprintf("ws://127.0.0.1:%v/", port))
+	serverAddr := lipgloss.NewStyle().Underline(true).Foreground(lipgloss.Color("#bcf27e")).Render(fmt.Sprintf("ws://127.0.0.1:%v/", port))
 
-	seraphimWatchMessage := fmt.Sprintf("󰈈 seraphim is watching\n server is binded on %v\n\nPress Ctrl+C to exit", serverAddr)
-	seraphimWatchMessageStyle := lipgloss.NewStyle().Foreground(lipgloss.White).Margin(2, 1).AlignVertical(lipgloss.Center).Padding(1, 2).Border(lipgloss.RoundedBorder()).BorderForegroundBlend(rainbow...)
+	seraphimWatchMessage := fmt.Sprintf("󰈈 seraphim is watching\n server is listening on %v\n\nPress Ctrl+C to exit", serverAddr)
+	seraphimWatchMessageStyle := lipgloss.NewStyle().Foreground(lipgloss.White).Margin(2, 1).AlignVertical(lipgloss.Center).Padding(1, 2).BorderForeground(lipgloss.Color("#303030")).Border(lipgloss.RoundedBorder())
 
 	fmt.Println(seraphimWatchMessageStyle.Render(seraphimWatchMessage))
-}
-
-var rainbow = []color.Color{
-	lipgloss.Color("#FF5555"),
-	lipgloss.Color("#FFB86C"),
-	lipgloss.Color("#F1FA8C"),
-	lipgloss.Color("#50FA7B"),
-	lipgloss.Color("#8BE9FD"),
-	lipgloss.Color("#BD93F9"),
-	lipgloss.Color("#FF79C6"),
-	lipgloss.Color("#FF5555"),
 }
