@@ -2,8 +2,8 @@
 package server
 
 import (
+	"brunofrad/seraphim/logger"
 	"fmt"
-	"log"
 	"net/http"
 
 	"github.com/gorilla/websocket"
@@ -11,10 +11,11 @@ import (
 
 func handleConnection(w http.ResponseWriter, r *http.Request) {
 	upgrader := websocket.Upgrader{}
+	logger := logger.NewLogger()
 
 	c, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		log.Printf("error while upgrading websocket connection: %v", err)
+		logger.Errorf(" failed to upgrade websocket connection: %v\n", err)
 		return
 	}
 	defer c.Close()
@@ -22,10 +23,10 @@ func handleConnection(w http.ResponseWriter, r *http.Request) {
 	for {
 		_, message, err := c.ReadMessage()
 		if err != nil {
-			log.Printf("error while reading connection message: %v", err)
+			logger.Errorf("failed to read connection message: %v\n", err)
 			break
 		}
-		log.Printf("received this message: %s", message)
+		logger.Infof("received this message: %v\n", string(message))
 	}
 }
 

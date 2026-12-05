@@ -45,7 +45,16 @@ func Run() error {
 	return cmd.Run(context.Background(), os.Args)
 }
 
-var rainbow []color.Color = []color.Color{
+func renderServerWatchBanner(port uint16) {
+	serverAddr := lipgloss.NewStyle().Underline(true).Render(fmt.Sprintf("ws://127.0.0.1:%v/", port))
+
+	seraphimWatchMessage := fmt.Sprintf("󰈈 seraphim is watching\n server is binded on %v\n\nPress Ctrl+C to exit", serverAddr)
+	seraphimWatchMessageStyle := lipgloss.NewStyle().Foreground(lipgloss.White).Margin(2, 1).AlignVertical(lipgloss.Center).Padding(1, 2).Border(lipgloss.RoundedBorder()).BorderForegroundBlend(rainbow...)
+
+	fmt.Println(seraphimWatchMessageStyle.Render(seraphimWatchMessage))
+}
+
+var rainbow = []color.Color{
 	lipgloss.Color("#FF5555"),
 	lipgloss.Color("#FFB86C"),
 	lipgloss.Color("#F1FA8C"),
@@ -54,13 +63,4 @@ var rainbow []color.Color = []color.Color{
 	lipgloss.Color("#BD93F9"),
 	lipgloss.Color("#FF79C6"),
 	lipgloss.Color("#FF5555"),
-}
-
-func renderServerWatchBanner(port uint16) {
-	serverAddr := lipgloss.NewStyle().Underline(true).Render(fmt.Sprintf("ws://127.0.0.1:%v/", port))
-
-	seraphimWatchMessage := fmt.Sprintf("󰈈 seraphim is watching\n server is binded on %v\n\nPress Ctrl+C to exit", serverAddr)
-	seraphimWatchMessageStyle := lipgloss.NewStyle().Foreground(lipgloss.White).Margin(2, 1).AlignVertical(lipgloss.Center).Padding(1, 2).Border(lipgloss.RoundedBorder()).BorderForegroundBlend(rainbow...)
-
-	fmt.Println(seraphimWatchMessageStyle.Render(seraphimWatchMessage))
 }
