@@ -1,19 +1,22 @@
-// Package server provides a WebSocket Server for seraphim
+// Package server provides a WebSocket Server struct for seraphim
 package server
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"os"
+
+	"brunofrad/seraphim/database"
 
 	"charm.land/lipgloss/v2"
 	"charm.land/log/v2"
 	"github.com/gorilla/websocket"
 )
 
-func handleConnection(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleConnection(w http.ResponseWriter, r *http.Request) {
 	upgrader := websocket.Upgrader{}
-	logger := newLogger()
+	logger := s.newLogger()
 
 	c, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -45,15 +48,21 @@ func handleConnection(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func Watch(port uint16) error {
+func (s *Server) Watch(port uint16) error {
 	addr := fmt.Sprintf("127.0.0.1:%v", port)
 
-	http.HandleFunc("/", handleConnection)
+	db, err := database.Open("seraphim.db")
+	if err != nil {
+		return err
+	}
+	s.DB = db
+
+	http.HandleFunc("/", s.handleConnection)
 
 	return http.ListenAndServe(addr, nil)
 }
 
-func newLogger() *log.Logger {
+func (s *Server) newLogger() *log.Logger {
 	logger := log.New(os.Stdout)
 
 	styles := log.DefaultStyles()
@@ -65,4 +74,8 @@ func newLogger() *log.Logger {
 	logger.SetStyles(styles)
 
 	return logger
+}
+
+type Server struct {
+	DB *sql.DB
 }

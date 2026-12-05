@@ -3,11 +3,12 @@
 package cli
 
 import (
-	"brunofrad/seraphim/server"
 	"context"
 	"fmt"
 	"image/color"
 	"os"
+
+	"brunofrad/seraphim/server"
 
 	"charm.land/lipgloss/v2"
 	"github.com/urfave/cli/v3"
@@ -27,7 +28,9 @@ func Run() error {
 					port := cmd.Uint16("port")
 
 					renderServerWatchBanner(port)
-					err := server.Watch(port)
+
+					s := server.Server{DB: nil}
+					err := s.Watch(port)
 
 					return err
 				},
